@@ -1,4 +1,4 @@
-FROM ghcr.io/netwerk-digitaal-erfgoed/network-of-terms-reconciliation:20261201124932-2484921
+FROM ghcr.io/netwerk-digitaal-erfgoed/network-of-terms-reconciliation:20261203083405-fec6bad
 LABEL org.opencontainers.image.source="https://github.com/netwerk-digitaal-erfgoed/services"
 
 # Serve our catalogue instead of the Network of Terms one.
