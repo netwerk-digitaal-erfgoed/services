@@ -125,8 +125,8 @@ have the classic one. `ql:has-word` takes a single word, lowercase and without
 diacritics, which is how LDMax indexes it: ‘desiré’ finds nothing, ‘desire’
 finds Desiré. Only letters that decompose lose their marks, as ś and ř do; ł, ø
 and ß stay. The query folds the same letters, so ‘Wiśniewski’ finds both
-Wiśniewski and Wisniewski. It splits words on what is not a letter or digit, so ‘O’Brien’
-is ‘o’ and ‘brien’. A `*` is no wildcard, and is dropped.
+Wiśniewski and Wisniewski. It splits words on what is not a letter or digit,
+so ‘O’Brien’ is ‘o’ and ‘brien’. A `*` is no wildcard, and is dropped.
 
 The Network of Terms binds the whole search term, so the query folds and
 splits it itself. A word the query computes is not a constant to QLever, so it
@@ -138,12 +138,16 @@ checks the other words, up to three, in the names it found. Measured on
 | ---------------------------------------------- | ------- | -------------- | --------- |
 | `ql:has-word ?word`, words counted per name    | 17 s    | 20 s           | –         |
 | Index on the first word, `has-word` for others | 0.8 s   | 2.8 s          | 27 s      |
-| Index on the last word, string check on others | 0.5 s   | 0.5 s          | 1.7 s     |
+| Index on the last word, string check on others | 0.2 s   | 0.3 s          | 0.8 s     |
 
-A single very common word is slowest: ‘de’ takes 7 s, within the Network of
-Terms’ default timeout of 10 s. Most of it is the diacritic fold of each name
-found; QLever computes it even where no other word needs checking. The last approach found the same persons as a query with a constant
-`ql:has-word` per word for six names, from ‘jansen’ (3282) to ‘anne frank’ (2).
+The names are folded for that check only after the join with the
+reconstructions: folded before it, the 581404 names with ‘de’ took 5.6 of 7.4
+seconds. A single very common word is still the slowest: ‘de’ takes 1.6 s and
+‘van’ 3.1 s, within the Network of Terms’ default timeout of 10 s.
+
+The last approach found the same persons as a query with a constant
+`ql:has-word` per word for nine searches, from ‘jansen’ (3282) to ‘anne frank’
+(2), including ‘johannes cornelis de vries’ (5).
 
 ## Gender
 

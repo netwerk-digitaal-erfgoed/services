@@ -28,20 +28,19 @@ WHERE {
             # The search term is folded the same way and split on what is not a letter or digit, as
             # in ‘O’Brien’. A word computed in the query is not a constant to QLever, so only one
             # word uses the index: the last, usually the family name. The other words, up to three,
-            # are checked in the names it finds; further words are left out. Matching every word
-            # through the index took 17 seconds for ‘frank’, and driving on the first word
-            # 27 seconds for ‘van der’. See “WO2-personen search words” in the catalog README.
+            # are checked in the names it finds; further words are left out. See “WO2-personen
+            # search words” in the catalog README for the alternatives measured.
             SELECT ?uri (MIN(STRLEN(STR(?matchedName))) AS ?matchedNameLength) WHERE {
-                BIND(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LCASE(?query), "\\p{M}", ""),
+                BIND(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LCASE(?query), "\\p{M}", ""),
                     "[àáâãäåāăą]", "a"),
                     "[çćĉċč]", "c"),
-                    "[ď]", "d"),
+                    "ď", "d"),
                     "[èéêëēĕėęě]", "e"),
                     "[ĝğġģ]", "g"),
-                    "[ĥ]", "h"),
+                    "ĥ", "h"),
                     "[ìíîïĩīĭį]", "i"),
-                    "[ĵ]", "j"),
-                    "[ķ]", "k"),
+                    "ĵ", "j"),
+                    "ķ", "k"),
                     "[ĺļľ]", "l"),
                     "[ñńņň]", "n"),
                     "[òóôõöōŏő]", "o"),
@@ -49,40 +48,13 @@ WHERE {
                     "[śŝşšș]", "s"),
                     "[ţťț]", "t"),
                     "[ùúûüũūŭůűų]", "u"),
-                    "[ŵ]", "w"),
+                    "ŵ", "w"),
                     "[ýÿŷ]", "y"),
-                    "[źżž]", "z") AS ?foldedQuery)
-                BIND(REPLACE(REPLACE(?foldedQuery, "[^\\p{L}\\p{N}]+", " "), "^ | $", "") AS ?words)
+                    "[źżž]", "z"),
+                    "[^\\p{L}\\p{N}]+", " "), "^ | $", "") AS ?words)
                 BIND(REPLACE(?words, "^.* ", "") AS ?lastWord)
                 ?matchedName ql:has-word ?lastWord .
                 ?hit schema:name|schema:alternateName ?matchedName .
-                BIND(CONCAT(" ", REPLACE(?words, "\\S+$", "")) AS ?otherWords)
-                BIND(CONCAT(" ", REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LCASE(STR(?matchedName)), "\\p{M}", ""),
-                    "[àáâãäåāăą]", "a"),
-                    "[çćĉċč]", "c"),
-                    "[ď]", "d"),
-                    "[èéêëēĕėęě]", "e"),
-                    "[ĝğġģ]", "g"),
-                    "[ĥ]", "h"),
-                    "[ìíîïĩīĭį]", "i"),
-                    "[ĵ]", "j"),
-                    "[ķ]", "k"),
-                    "[ĺļľ]", "l"),
-                    "[ñńņň]", "n"),
-                    "[òóôõöōŏő]", "o"),
-                    "[ŕŗř]", "r"),
-                    "[śŝşšș]", "s"),
-                    "[ţťț]", "t"),
-                    "[ùúûüũūŭůűų]", "u"),
-                    "[ŵ]", "w"),
-                    "[ýÿŷ]", "y"),
-                    "[źżž]", "z"),
-                    "[^\\p{L}\\p{N}]+", " "), " ") AS ?nameWords)
-                FILTER(
-                    CONTAINS(?nameWords, IF(REGEX(?otherWords, "^ \\S+ "), REPLACE(?otherWords, "^ (\\S+) .*$", " $1 "), " "))
-                    && CONTAINS(?nameWords, IF(REGEX(?otherWords, "^ \\S+ \\S+ "), REPLACE(?otherWords, "^ \\S+ (\\S+) .*$", " $1 "), " "))
-                    && CONTAINS(?nameWords, IF(REGEX(?otherWords, "^ \\S+ \\S+ \\S+ "), REPLACE(?otherWords, "^ \\S+ \\S+ (\\S+) .*$", " $1 "), " "))
-                )
                 # A reconstruction is the person; an observation is one mention of that person in
                 # a source. A hit on an observation’s spelling finds the reconstruction derived
                 # from it, so every result is a reconstruction.
@@ -95,6 +67,35 @@ WHERE {
                     ?uri prov:wasDerivedFrom ?hit ;
                         a picom:PersonReconstruction .
                 }
+                # After the join, so only the names of persons are folded: before it, the fold of the
+                # 581404 names with ‘de’ took 5.6 of 7.4 seconds.
+                BIND(CONCAT(" ", REPLACE(?words, "\\S+$", "")) AS ?otherWords)
+                BIND(CONCAT(" ", REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LCASE(STR(?matchedName)), "\\p{M}", ""),
+                    "[àáâãäåāăą]", "a"),
+                    "[çćĉċč]", "c"),
+                    "ď", "d"),
+                    "[èéêëēĕėęě]", "e"),
+                    "[ĝğġģ]", "g"),
+                    "ĥ", "h"),
+                    "[ìíîïĩīĭį]", "i"),
+                    "ĵ", "j"),
+                    "ķ", "k"),
+                    "[ĺļľ]", "l"),
+                    "[ñńņň]", "n"),
+                    "[òóôõöōŏő]", "o"),
+                    "[ŕŗř]", "r"),
+                    "[śŝşšș]", "s"),
+                    "[ţťț]", "t"),
+                    "[ùúûüũūŭůűų]", "u"),
+                    "ŵ", "w"),
+                    "[ýÿŷ]", "y"),
+                    "[źżž]", "z"),
+                    "[^\\p{L}\\p{N}]+", " "), " ") AS ?nameWords)
+                FILTER(
+                    CONTAINS(?nameWords, REPLACE(?otherWords, "^( \\S+ ).*$|^.*$", "$1"))
+                    && CONTAINS(?nameWords, REPLACE(?otherWords, "^(?: \\S+){1}( \\S+ ).*$|^.*$", "$1"))
+                    && CONTAINS(?nameWords, REPLACE(?otherWords, "^(?: \\S+){2}( \\S+ ).*$|^.*$", "$1"))
+                )
             }
             GROUP BY ?uri
             # A matched name contains the search words, so the shortest ones are the closest
@@ -147,16 +148,16 @@ WHERE {
         {
             # The same search, which QLever takes from its cache.
             SELECT ?uri (MIN(STRLEN(STR(?matchedName))) AS ?matchedNameLength) WHERE {
-                BIND(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LCASE(?query), "\\p{M}", ""),
+                BIND(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LCASE(?query), "\\p{M}", ""),
                     "[àáâãäåāăą]", "a"),
                     "[çćĉċč]", "c"),
-                    "[ď]", "d"),
+                    "ď", "d"),
                     "[èéêëēĕėęě]", "e"),
                     "[ĝğġģ]", "g"),
-                    "[ĥ]", "h"),
+                    "ĥ", "h"),
                     "[ìíîïĩīĭį]", "i"),
-                    "[ĵ]", "j"),
-                    "[ķ]", "k"),
+                    "ĵ", "j"),
+                    "ķ", "k"),
                     "[ĺļľ]", "l"),
                     "[ñńņň]", "n"),
                     "[òóôõöōŏő]", "o"),
@@ -164,40 +165,13 @@ WHERE {
                     "[śŝşšș]", "s"),
                     "[ţťț]", "t"),
                     "[ùúûüũūŭůűų]", "u"),
-                    "[ŵ]", "w"),
+                    "ŵ", "w"),
                     "[ýÿŷ]", "y"),
-                    "[źżž]", "z") AS ?foldedQuery)
-                BIND(REPLACE(REPLACE(?foldedQuery, "[^\\p{L}\\p{N}]+", " "), "^ | $", "") AS ?words)
+                    "[źżž]", "z"),
+                    "[^\\p{L}\\p{N}]+", " "), "^ | $", "") AS ?words)
                 BIND(REPLACE(?words, "^.* ", "") AS ?lastWord)
                 ?matchedName ql:has-word ?lastWord .
                 ?hit schema:name|schema:alternateName ?matchedName .
-                BIND(CONCAT(" ", REPLACE(?words, "\\S+$", "")) AS ?otherWords)
-                BIND(CONCAT(" ", REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LCASE(STR(?matchedName)), "\\p{M}", ""),
-                    "[àáâãäåāăą]", "a"),
-                    "[çćĉċč]", "c"),
-                    "[ď]", "d"),
-                    "[èéêëēĕėęě]", "e"),
-                    "[ĝğġģ]", "g"),
-                    "[ĥ]", "h"),
-                    "[ìíîïĩīĭį]", "i"),
-                    "[ĵ]", "j"),
-                    "[ķ]", "k"),
-                    "[ĺļľ]", "l"),
-                    "[ñńņň]", "n"),
-                    "[òóôõöōŏő]", "o"),
-                    "[ŕŗř]", "r"),
-                    "[śŝşšș]", "s"),
-                    "[ţťț]", "t"),
-                    "[ùúûüũūŭůűų]", "u"),
-                    "[ŵ]", "w"),
-                    "[ýÿŷ]", "y"),
-                    "[źżž]", "z"),
-                    "[^\\p{L}\\p{N}]+", " "), " ") AS ?nameWords)
-                FILTER(
-                    CONTAINS(?nameWords, IF(REGEX(?otherWords, "^ \\S+ "), REPLACE(?otherWords, "^ (\\S+) .*$", " $1 "), " "))
-                    && CONTAINS(?nameWords, IF(REGEX(?otherWords, "^ \\S+ \\S+ "), REPLACE(?otherWords, "^ \\S+ (\\S+) .*$", " $1 "), " "))
-                    && CONTAINS(?nameWords, IF(REGEX(?otherWords, "^ \\S+ \\S+ \\S+ "), REPLACE(?otherWords, "^ \\S+ \\S+ (\\S+) .*$", " $1 "), " "))
-                )
                 {
                     ?hit a picom:PersonReconstruction .
                     BIND(?hit AS ?uri)
@@ -207,6 +181,35 @@ WHERE {
                     ?uri prov:wasDerivedFrom ?hit ;
                         a picom:PersonReconstruction .
                 }
+                # After the join, so only the names of persons are folded: before it, the fold of the
+                # 581404 names with ‘de’ took 5.6 of 7.4 seconds.
+                BIND(CONCAT(" ", REPLACE(?words, "\\S+$", "")) AS ?otherWords)
+                BIND(CONCAT(" ", REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LCASE(STR(?matchedName)), "\\p{M}", ""),
+                    "[àáâãäåāăą]", "a"),
+                    "[çćĉċč]", "c"),
+                    "ď", "d"),
+                    "[èéêëēĕėęě]", "e"),
+                    "[ĝğġģ]", "g"),
+                    "ĥ", "h"),
+                    "[ìíîïĩīĭį]", "i"),
+                    "ĵ", "j"),
+                    "ķ", "k"),
+                    "[ĺļľ]", "l"),
+                    "[ñńņň]", "n"),
+                    "[òóôõöōŏő]", "o"),
+                    "[ŕŗř]", "r"),
+                    "[śŝşšș]", "s"),
+                    "[ţťț]", "t"),
+                    "[ùúûüũūŭůűų]", "u"),
+                    "ŵ", "w"),
+                    "[ýÿŷ]", "y"),
+                    "[źżž]", "z"),
+                    "[^\\p{L}\\p{N}]+", " "), " ") AS ?nameWords)
+                FILTER(
+                    CONTAINS(?nameWords, REPLACE(?otherWords, "^( \\S+ ).*$|^.*$", "$1"))
+                    && CONTAINS(?nameWords, REPLACE(?otherWords, "^(?: \\S+){1}( \\S+ ).*$|^.*$", "$1"))
+                    && CONTAINS(?nameWords, REPLACE(?otherWords, "^(?: \\S+){2}( \\S+ ).*$|^.*$", "$1"))
+                )
             }
             GROUP BY ?uri
             ORDER BY ?matchedNameLength ?uri
