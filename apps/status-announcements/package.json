@@ -1,0 +1,53 @@
+{
+  "name": "@netwerk-digitaal-erfgoed/status-announcements",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Announcements from the NDE status page, per service, for websites to show as a banner",
+  "license": "EUPL-1.2",
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "fastify": "^5.12.8",
+    "lru-cache": "^11.5.4"
+  },
+  "nx": {
+    "tags": [
+      "release:docker"
+    ],
+    "release": {
+      "docker": {
+        "repositoryName": "status-announcements"
+      }
+    },
+    "targets": {
+      "build": {
+        "executor": "@nx/esbuild:esbuild",
+        "outputs": [
+          "{options.outputPath}"
+        ],
+        "options": {
+          "platform": "node",
+          "outputPath": "apps/status-announcements/dist",
+          "format": [
+            "cjs"
+          ],
+          "bundle": true,
+          "thirdParty": true,
+          "declaration": false,
+          "skipTypeCheck": true,
+          "main": "apps/status-announcements/src/main.ts",
+          "tsConfig": "apps/status-announcements/tsconfig.app.json",
+          "esbuildOptions": {
+            "outExtension": {
+              ".js": ".js"
+            }
+          }
+        }
+      },
+      "docker:build": {
+        "dependsOn": [
+          "build"
+        ]
+      }
+    }
+  }
+}
