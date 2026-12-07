@@ -117,6 +117,34 @@ to 15 seconds.
 For ‘Jan Jansen’ at a limit of 1000, this made the search responses 53–79%
 smaller – Open Archieven from 11.6 to 4.4 MB – with the same distinct triples.
 
+## WO2-personen search words
+
+LDMax dropped QLever’s classic text index (`ql:contains-word`) for
+`ql:has-word` in December 2026; Open Archieven and the Gouda Tijdmachine still
+have the classic one. `ql:has-word` takes a single word, lowercase and without
+diacritics, which is how LDMax indexes it: ‘desiré’ finds nothing, ‘desire’
+finds Desiré. Only letters that decompose lose their marks, as ś and ř do; ł, ø
+and ß stay. The query folds the same letters, so ‘Wiśniewski’ finds both
+Wiśniewski and Wisniewski. It splits words on what is not a letter or digit, so ‘O’Brien’
+is ‘o’ and ‘brien’. A `*` is no wildcard, and is dropped.
+
+The Network of Terms binds the whole search term, so the query folds and
+splits it itself. A word the query computes is not a constant to QLever, so it
+uses the index for one word only: the last, usually the family name. It then
+checks the other words, up to three, in the names it found. Measured on
+2026-12-07 at a limit of 100:
+
+| Approach                                       | ‘frank’ | ‘jan de vries’ | ‘van der’ |
+| ---------------------------------------------- | ------- | -------------- | --------- |
+| `ql:has-word ?word`, words counted per name    | 17 s    | 20 s           | –         |
+| Index on the first word, `has-word` for others | 0.8 s   | 2.8 s          | 27 s      |
+| Index on the last word, string check on others | 0.5 s   | 0.5 s          | 1.7 s     |
+
+A single very common word is slowest: ‘de’ takes 7 s, within the Network of
+Terms’ default timeout of 10 s. Most of it is the diacritic fold of each name
+found; QLever computes it even where no other word needs checking. The last approach found the same persons as a query with a constant
+`ql:has-word` per word for six names, from ‘jansen’ (3282) to ‘anne frank’ (2).
+
 ## Gender
 
 The three PiCo datasets state `schema:gender` as Schema.org’s `Male` or `Female`
