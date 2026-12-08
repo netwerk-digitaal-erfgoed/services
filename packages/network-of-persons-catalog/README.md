@@ -124,12 +124,14 @@ LDMax dropped QLever’s classic text index (`ql:contains-word`) for
 have the classic one. `ql:has-word` takes a single word, lowercase and without
 diacritics, which is how LDMax indexes it: ‘desiré’ finds nothing, ‘desire’
 finds Desiré. Only letters that decompose lose their marks, as ś and ř do; ł, ø
-and ß stay. The query folds the same letters, so ‘Wiśniewski’ finds both
-Wiśniewski and Wisniewski. It splits words on what is not a letter or digit,
-so ‘O’Brien’ is ‘o’ and ‘brien’. A `*` is no wildcard, and is dropped.
+and ß stay. The Network of Terms folds the search term the same way into
+`?foldedQuery`, so ‘Wiśniewski’ finds both Wiśniewski and Wisniewski. It splits
+words on what is not a letter or digit, so ‘O’Brien’ is ‘o’ and ‘brien’. A `*`
+is no wildcard, and is dropped. The query folds the names it finds with the
+same letters itself, as SPARQL has no Unicode normalization.
 
-The Network of Terms binds the whole search term, so the query folds and
-splits it itself. A word the query computes is not a constant to QLever, so it
+`?foldedQuery` is one literal, so the query takes the words from it. A word the
+query computes is not a constant to QLever, so it
 uses the index for one word only: the last, usually the family name. It then
 checks the other words, up to three, in the names it found. Measured on
 2026-12-07 at a limit of 100:

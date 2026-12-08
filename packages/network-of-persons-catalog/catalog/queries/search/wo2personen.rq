@@ -25,34 +25,14 @@ WHERE {
             #
             # ql:has-word takes one word, lowercase and without diacritics, as LDMax indexes it: it
             # drops the marks of letters that decompose (ś, ř, á) and keeps the others (ł, ø, ß).
-            # The search term is folded the same way and split on what is not a letter or digit, as
-            # in ‘O’Brien’. A word computed in the query is not a constant to QLever, so only one
-            # word uses the index: the last, usually the family name. The other words, up to three,
-            # are checked in the names it finds; further words are left out. See “WO2-personen
-            # search words” in the catalog README for the alternatives measured.
+            # ?foldedQuery is the search term, folded the same way by the Network of Terms and split
+            # on what is not a letter or digit, as in ‘O’Brien’. A word computed in the query is not
+            # a constant to QLever, so only one word uses the index: the last, usually the family
+            # name. The other words, up to three, are checked in the names it finds; further words
+            # are left out. See “WO2-personen search words” in the catalog README for the
+            # alternatives measured.
             SELECT ?uri (MIN(STRLEN(STR(?matchedName))) AS ?matchedNameLength) WHERE {
-                BIND(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LCASE(?query), "\\p{M}", ""),
-                    "[àáâãäåāăą]", "a"),
-                    "[çćĉċč]", "c"),
-                    "ď", "d"),
-                    "[èéêëēĕėęě]", "e"),
-                    "[ĝğġģ]", "g"),
-                    "ĥ", "h"),
-                    "[ìíîïĩīĭį]", "i"),
-                    "ĵ", "j"),
-                    "ķ", "k"),
-                    "[ĺļľ]", "l"),
-                    "[ñńņň]", "n"),
-                    "[òóôõöōŏő]", "o"),
-                    "[ŕŗř]", "r"),
-                    "[śŝşšș]", "s"),
-                    "[ţťț]", "t"),
-                    "[ùúûüũūŭůűų]", "u"),
-                    "ŵ", "w"),
-                    "[ýÿŷ]", "y"),
-                    "[źżž]", "z"),
-                    "[^\\p{L}\\p{N}]+", " "), "^ | $", "") AS ?words)
-                BIND(REPLACE(?words, "^.* ", "") AS ?lastWord)
+                BIND(REPLACE(?foldedQuery, "^.* ", "") AS ?lastWord)
                 ?matchedName ql:has-word ?lastWord .
                 ?hit schema:name|schema:alternateName ?matchedName .
                 # A reconstruction is the person; an observation is one mention of that person in
@@ -69,7 +49,7 @@ WHERE {
                 }
                 # After the join, so only the names of persons are folded: before it, the fold of the
                 # 581404 names with ‘de’ took 5.6 of 7.4 seconds.
-                BIND(CONCAT(" ", REPLACE(?words, "\\S+$", "")) AS ?otherWords)
+                BIND(CONCAT(" ", REPLACE(?foldedQuery, "\\S+$", "")) AS ?otherWords)
                 BIND(CONCAT(" ", REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LCASE(STR(?matchedName)), "\\p{M}", ""),
                     "[àáâãäåāăą]", "a"),
                     "[çćĉċč]", "c"),
@@ -148,28 +128,7 @@ WHERE {
         {
             # The same search, which QLever takes from its cache.
             SELECT ?uri (MIN(STRLEN(STR(?matchedName))) AS ?matchedNameLength) WHERE {
-                BIND(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LCASE(?query), "\\p{M}", ""),
-                    "[àáâãäåāăą]", "a"),
-                    "[çćĉċč]", "c"),
-                    "ď", "d"),
-                    "[èéêëēĕėęě]", "e"),
-                    "[ĝğġģ]", "g"),
-                    "ĥ", "h"),
-                    "[ìíîïĩīĭį]", "i"),
-                    "ĵ", "j"),
-                    "ķ", "k"),
-                    "[ĺļľ]", "l"),
-                    "[ñńņň]", "n"),
-                    "[òóôõöōŏő]", "o"),
-                    "[ŕŗř]", "r"),
-                    "[śŝşšș]", "s"),
-                    "[ţťț]", "t"),
-                    "[ùúûüũūŭůűų]", "u"),
-                    "ŵ", "w"),
-                    "[ýÿŷ]", "y"),
-                    "[źżž]", "z"),
-                    "[^\\p{L}\\p{N}]+", " "), "^ | $", "") AS ?words)
-                BIND(REPLACE(?words, "^.* ", "") AS ?lastWord)
+                BIND(REPLACE(?foldedQuery, "^.* ", "") AS ?lastWord)
                 ?matchedName ql:has-word ?lastWord .
                 ?hit schema:name|schema:alternateName ?matchedName .
                 {
@@ -183,7 +142,7 @@ WHERE {
                 }
                 # After the join, so only the names of persons are folded: before it, the fold of the
                 # 581404 names with ‘de’ took 5.6 of 7.4 seconds.
-                BIND(CONCAT(" ", REPLACE(?words, "\\S+$", "")) AS ?otherWords)
+                BIND(CONCAT(" ", REPLACE(?foldedQuery, "\\S+$", "")) AS ?otherWords)
                 BIND(CONCAT(" ", REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LCASE(STR(?matchedName)), "\\p{M}", ""),
                     "[àáâãäåāăą]", "a"),
                     "[çćĉċč]", "c"),
