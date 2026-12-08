@@ -50,7 +50,8 @@
         "ciTargetName": "test-ci",
         "testMode": "watch"
       }
-    }
+    },
+    "@nx/js/tsx"
   ],
   "targetDefaults": {
     "test": {
