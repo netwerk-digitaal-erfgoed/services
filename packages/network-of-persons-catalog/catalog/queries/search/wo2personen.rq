@@ -20,13 +20,41 @@ WHERE {
     # memory.
     {
         {
-            # The text index covers every literal of every resource, so a search for ‘beverwijk’
+            # LDMax indexes the words of every literal for ql:has-word, so a search for ‘beverwijk’
             # also hits the 953 persons born or deceased there. Only a hit on a name counts.
+            #
+            # ql:has-word takes one word, lowercase and without diacritics, as LDMax indexes it: it
+            # drops the marks of letters that decompose (ś, ř, á) and keeps the others (ł, ø, ß).
+            # The search term is folded the same way and split on what is not a letter or digit, as
+            # in ‘O’Brien’. A word computed in the query is not a constant to QLever, so only one
+            # word uses the index: the last, usually the family name. The other words, up to three,
+            # are checked in the names it finds; further words are left out. See “WO2-personen
+            # search words” in the catalog README for the alternatives measured.
             SELECT ?uri (MIN(STRLEN(STR(?matchedName))) AS ?matchedNameLength) WHERE {
-                ?text ql:contains-word ?query ;
-                    ql:contains-entity ?hit .
+                BIND(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LCASE(?query), "\\p{M}", ""),
+                    "[àáâãäåāăą]", "a"),
+                    "[çćĉċč]", "c"),
+                    "ď", "d"),
+                    "[èéêëēĕėęě]", "e"),
+                    "[ĝğġģ]", "g"),
+                    "ĥ", "h"),
+                    "[ìíîïĩīĭį]", "i"),
+                    "ĵ", "j"),
+                    "ķ", "k"),
+                    "[ĺļľ]", "l"),
+                    "[ñńņň]", "n"),
+                    "[òóôõöōŏő]", "o"),
+                    "[ŕŗř]", "r"),
+                    "[śŝşšș]", "s"),
+                    "[ţťț]", "t"),
+                    "[ùúûüũūŭůűų]", "u"),
+                    "ŵ", "w"),
+                    "[ýÿŷ]", "y"),
+                    "[źżž]", "z"),
+                    "[^\\p{L}\\p{N}]+", " "), "^ | $", "") AS ?words)
+                BIND(REPLACE(?words, "^.* ", "") AS ?lastWord)
+                ?matchedName ql:has-word ?lastWord .
                 ?hit schema:name|schema:alternateName ?matchedName .
-                FILTER(STR(?matchedName) = STR(?text))
                 # A reconstruction is the person; an observation is one mention of that person in
                 # a source. A hit on an observation’s spelling finds the reconstruction derived
                 # from it, so every result is a reconstruction.
@@ -39,9 +67,38 @@ WHERE {
                     ?uri prov:wasDerivedFrom ?hit ;
                         a picom:PersonReconstruction .
                 }
+                # After the join, so only the names of persons are folded: before it, the fold of the
+                # 581404 names with ‘de’ took 5.6 of 7.4 seconds.
+                BIND(CONCAT(" ", REPLACE(?words, "\\S+$", "")) AS ?otherWords)
+                BIND(CONCAT(" ", REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LCASE(STR(?matchedName)), "\\p{M}", ""),
+                    "[àáâãäåāăą]", "a"),
+                    "[çćĉċč]", "c"),
+                    "ď", "d"),
+                    "[èéêëēĕėęě]", "e"),
+                    "[ĝğġģ]", "g"),
+                    "ĥ", "h"),
+                    "[ìíîïĩīĭį]", "i"),
+                    "ĵ", "j"),
+                    "ķ", "k"),
+                    "[ĺļľ]", "l"),
+                    "[ñńņň]", "n"),
+                    "[òóôõöōŏő]", "o"),
+                    "[ŕŗř]", "r"),
+                    "[śŝşšș]", "s"),
+                    "[ţťț]", "t"),
+                    "[ùúûüũūŭůűų]", "u"),
+                    "ŵ", "w"),
+                    "[ýÿŷ]", "y"),
+                    "[źżž]", "z"),
+                    "[^\\p{L}\\p{N}]+", " "), " ") AS ?nameWords)
+                FILTER(
+                    CONTAINS(?nameWords, REPLACE(?otherWords, "^( \\S+ ).*$|^.*$", "$1"))
+                    && CONTAINS(?nameWords, REPLACE(?otherWords, "^(?: \\S+){1}( \\S+ ).*$|^.*$", "$1"))
+                    && CONTAINS(?nameWords, REPLACE(?otherWords, "^(?: \\S+){2}( \\S+ ).*$|^.*$", "$1"))
+                )
             }
             GROUP BY ?uri
-            # A matched name contains every search word, so the shortest ones are the closest
+            # A matched name contains the search words, so the shortest ones are the closest
             # matches. Without an order, a common name returns an arbitrary part of its hits.
             ORDER BY ?matchedNameLength ?uri
             #LIMIT#
@@ -91,10 +148,30 @@ WHERE {
         {
             # The same search, which QLever takes from its cache.
             SELECT ?uri (MIN(STRLEN(STR(?matchedName))) AS ?matchedNameLength) WHERE {
-                ?text ql:contains-word ?query ;
-                    ql:contains-entity ?hit .
+                BIND(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LCASE(?query), "\\p{M}", ""),
+                    "[àáâãäåāăą]", "a"),
+                    "[çćĉċč]", "c"),
+                    "ď", "d"),
+                    "[èéêëēĕėęě]", "e"),
+                    "[ĝğġģ]", "g"),
+                    "ĥ", "h"),
+                    "[ìíîïĩīĭį]", "i"),
+                    "ĵ", "j"),
+                    "ķ", "k"),
+                    "[ĺļľ]", "l"),
+                    "[ñńņň]", "n"),
+                    "[òóôõöōŏő]", "o"),
+                    "[ŕŗř]", "r"),
+                    "[śŝşšș]", "s"),
+                    "[ţťț]", "t"),
+                    "[ùúûüũūŭůűų]", "u"),
+                    "ŵ", "w"),
+                    "[ýÿŷ]", "y"),
+                    "[źżž]", "z"),
+                    "[^\\p{L}\\p{N}]+", " "), "^ | $", "") AS ?words)
+                BIND(REPLACE(?words, "^.* ", "") AS ?lastWord)
+                ?matchedName ql:has-word ?lastWord .
                 ?hit schema:name|schema:alternateName ?matchedName .
-                FILTER(STR(?matchedName) = STR(?text))
                 {
                     ?hit a picom:PersonReconstruction .
                     BIND(?hit AS ?uri)
@@ -104,6 +181,35 @@ WHERE {
                     ?uri prov:wasDerivedFrom ?hit ;
                         a picom:PersonReconstruction .
                 }
+                # After the join, so only the names of persons are folded: before it, the fold of the
+                # 581404 names with ‘de’ took 5.6 of 7.4 seconds.
+                BIND(CONCAT(" ", REPLACE(?words, "\\S+$", "")) AS ?otherWords)
+                BIND(CONCAT(" ", REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LCASE(STR(?matchedName)), "\\p{M}", ""),
+                    "[àáâãäåāăą]", "a"),
+                    "[çćĉċč]", "c"),
+                    "ď", "d"),
+                    "[èéêëēĕėęě]", "e"),
+                    "[ĝğġģ]", "g"),
+                    "ĥ", "h"),
+                    "[ìíîïĩīĭį]", "i"),
+                    "ĵ", "j"),
+                    "ķ", "k"),
+                    "[ĺļľ]", "l"),
+                    "[ñńņň]", "n"),
+                    "[òóôõöōŏő]", "o"),
+                    "[ŕŗř]", "r"),
+                    "[śŝşšș]", "s"),
+                    "[ţťț]", "t"),
+                    "[ùúûüũūŭůűų]", "u"),
+                    "ŵ", "w"),
+                    "[ýÿŷ]", "y"),
+                    "[źżž]", "z"),
+                    "[^\\p{L}\\p{N}]+", " "), " ") AS ?nameWords)
+                FILTER(
+                    CONTAINS(?nameWords, REPLACE(?otherWords, "^( \\S+ ).*$|^.*$", "$1"))
+                    && CONTAINS(?nameWords, REPLACE(?otherWords, "^(?: \\S+){1}( \\S+ ).*$|^.*$", "$1"))
+                    && CONTAINS(?nameWords, REPLACE(?otherWords, "^(?: \\S+){2}( \\S+ ).*$|^.*$", "$1"))
+                )
             }
             GROUP BY ?uri
             ORDER BY ?matchedNameLength ?uri
