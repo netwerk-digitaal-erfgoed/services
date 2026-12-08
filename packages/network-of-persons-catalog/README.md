@@ -124,32 +124,33 @@ LDMax dropped QLever’s classic text index (`ql:contains-word`) for
 have the classic one. `ql:has-word` takes a single word, lowercase and without
 diacritics, which is how LDMax indexes it: ‘desiré’ finds nothing, ‘desire’
 finds Desiré. Only letters that decompose lose their marks, as ś and ř do; ł, ø
-and ß stay. The Network of Terms folds the search term the same way into
-`?foldedQuery`, so ‘Wiśniewski’ finds both Wiśniewski and Wisniewski. It splits
-words on what is not a letter or digit, so ‘O’Brien’ is ‘o’ and ‘brien’. A `*`
-is no wildcard, and is dropped. The query folds the names it finds with the
-same letters itself, as SPARQL has no Unicode normalization.
+and ß stay. The Network of Terms folds the search term the same way, so
+‘Wiśniewski’ finds both Wiśniewski and Wisniewski. It splits words on what is
+not a letter or digit, so ‘O’Brien’ is ‘o’ and ‘brien’. A `*` is no wildcard,
+and is dropped.
 
-`?foldedQuery` is one literal, so the query takes the words from it. A word the
-query computes is not a constant to QLever, so it
-uses the index for one word only: the last, usually the family name. It then
-checks the other words, up to three, in the names it found. Measured on
-2026-12-07 at a limit of 100:
+The Network of Terms binds the words as `?foldedWord1` to `?foldedWord6`. The
+query looks up each in the index, and a matched name must contain all of them.
+A word the query computes, for example by splitting the whole folded term
+`?foldedQuery`, is not a constant to QLever, so only one such word can use the
+index. A query template cannot grow with the search, so there are six fixed
+slots: a shorter search repeats its first word, and words beyond the sixth are
+left out. Measured on 2026-12-07 and 2026-12-08 at a limit of 100, for the
+search subquery:
 
-| Approach                                       | ‘frank’ | ‘jan de vries’ | ‘van der’ |
-| ---------------------------------------------- | ------- | -------------- | --------- |
-| `ql:has-word ?word`, words counted per name    | 17 s    | 20 s           | –         |
-| Index on the first word, `has-word` for others | 0.8 s   | 2.8 s          | 27 s      |
-| Index on the last word, string check on others | 0.2 s   | 0.3 s          | 0.8 s     |
+| Approach                                       | ‘frank’ | ‘jan de vries’ | ‘van der’ | ‘de’  | ‘van’ |
+| ---------------------------------------------- | ------- | -------------- | --------- | ----- | ----- |
+| `ql:has-word ?word`, words counted per name    | 17 s    | 20 s           | –         | –     | –     |
+| Index on the first word, `has-word` for others | 0.8 s   | 2.8 s          | 27 s      | –     | –     |
+| Index on the last word, string check on others | 0.2 s   | 0.3 s          | 0.8 s     | 1.7 s | 3.0 s |
+| A constant `ql:has-word` per word, four slots  | 0.2 s   | 0.2 s          | 0.3 s     | 0.6 s | 1.1 s |
+| A constant `ql:has-word` per word, six slots   | 0.4 s   | 0.3 s          | 0.5 s     | 1.0 s | 1.2 s |
 
-The names are folded for that check only after the join with the
-reconstructions: folded before it, the 581404 names with ‘de’ took 5.6 of 7.4
-seconds. A single very common word is still the slowest: ‘de’ takes 1.6 s and
-‘van’ 3.1 s, within the Network of Terms’ default timeout of 10 s.
-
-The last approach found the same persons as a query with a constant
-`ql:has-word` per word for nine searches, from ‘jansen’ (3282) to ‘anne frank’
-(2), including ‘johannes cornelis de vries’ (5).
+The string check on the other words needed the names folded in the query, with
+about 20 nested `REPLACE` calls, as SPARQL has no Unicode normalization. Six
+slots cost about 0.2 s more than four, for an exact search of up to six words.
+The constant words returned the same persons as the string check for twelve
+searches, from ‘frank’ to ‘johannes cornelis de vries’ and ‘de vries j’.
 
 ## Gender
 
