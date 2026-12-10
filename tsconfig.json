@@ -5,6 +5,9 @@
   "references": [
     {
       "path": "./apps/status-announcements"
+    },
+    {
+      "path": "./apps/change-discovery-harvester"
     }
   ]
 }

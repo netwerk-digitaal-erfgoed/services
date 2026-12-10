@@ -1,0 +1,52 @@
+{
+  "name": "@netwerk-digitaal-erfgoed/change-discovery-harvester",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Harvests the records of a IIIF Change Discovery stream as N-Triples files, one per record",
+  "license": "EUPL-1.2",
+  "dependencies": {
+    "@lde/host-limiter": "^0.5.0",
+    "@lde/iiif-change-discovery-client": "^0.0.2"
+  },
+  "nx": {
+    "tags": [
+      "release:docker"
+    ],
+    "release": {
+      "docker": {
+        "repositoryName": "change-discovery-harvester"
+      }
+    },
+    "targets": {
+      "build": {
+        "executor": "@nx/esbuild:esbuild",
+        "outputs": [
+          "{options.outputPath}"
+        ],
+        "options": {
+          "platform": "node",
+          "outputPath": "apps/change-discovery-harvester/dist",
+          "format": [
+            "cjs"
+          ],
+          "bundle": true,
+          "thirdParty": true,
+          "declaration": false,
+          "skipTypeCheck": true,
+          "main": "apps/change-discovery-harvester/src/main.ts",
+          "tsConfig": "apps/change-discovery-harvester/tsconfig.app.json",
+          "esbuildOptions": {
+            "outExtension": {
+              ".js": ".js"
+            }
+          }
+        }
+      },
+      "docker:build": {
+        "dependsOn": [
+          "build"
+        ]
+      }
+    }
+  }
+}
