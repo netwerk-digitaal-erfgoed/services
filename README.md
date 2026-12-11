@@ -20,6 +20,9 @@ This is an [Nx](https://nx.dev) monorepo using pnpm workspaces:
   the upstream image at that catalogue. Their READMEs document the
   [GraphQL API](apps/network-of-persons-graphql/README.md) and the
   [reconciliation service](apps/network-of-persons-reconciliation/README.md) for users.
+- **[Change Discovery harvester](apps/change-discovery-harvester/README.md)**:
+  harvests the records of a IIIF Change Discovery stream as N-Triples files,
+  such as Getty’s AAT for the Network of Terms.
 - **[Status announcements](apps/status-announcements/README.md)**: the
   announcements on the NDE status page for one service, such as the
   Termennetwerk, for its website to show as a banner.

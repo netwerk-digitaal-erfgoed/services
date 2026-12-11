@@ -102,6 +102,18 @@ importers:
         specifier: ~5.0.2
         version: 5.0.2(@opentelemetry/api@1.9.1)(@types/node@26.6.11)(@vitest/coverage-v8@5.0.2)(jsdom@27.4.0)(vite@8.3.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
+  apps/change-discovery-harvester:
+    dependencies:
+      '@lde/host-limiter':
+        specifier: ^0.5.0
+        version: 0.5.0
+      '@lde/iiif-change-discovery-client':
+        specifier: ^0.0.3
+        version: 0.0.3
+      '@lde/public-fetch':
+        specifier: ^0.1.0
+        version: 0.1.0
+
   apps/network-of-persons-graphql:
     devDependencies:
       '@netwerk-digitaal-erfgoed/network-of-persons-catalog':
@@ -1285,6 +1297,18 @@ packages:
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
+
+  '@lde/host-limiter@0.5.0':
+    resolution: {integrity: sha512-b1K1VeJVmMruFoX0Y+7I1AQgHOk1U7vVZn8v0cme9izwnpTFJo7g6dy8XrGvqpxikNtSs/x8U6igGGP4KZsnmw==}
+    engines: {node: '>=24'}
+
+  '@lde/iiif-change-discovery-client@0.0.3':
+    resolution: {integrity: sha512-tGdq3mQ0q4rcXrGH+jOVDyGwWWD6AiGYmpa8RNUeWllr5+/OvxF4J2/WrqxvZYAAimS8wjC0djaUSMIWjPvh2g==}
+    engines: {node: '>=24'}
+
+  '@lde/public-fetch@0.1.0':
+    resolution: {integrity: sha512-682wiP1q/a+Ra9uqH/DwCH1uZEaX/baUoNkZH497w+xkHltK24pT3OplUpiwN+L4G6NqGNSRZwvEJWqNjgiFGg==}
+    engines: {node: '>=24'}
 
   '@napi-rs/wasm-runtime@0.2.12':
     resolution: {integrity: sha512-ZVWUcfwY4E/yPitQJl481FjFo3K22D6qF0DuFH6Y/nbnE11GY5uguDxZMGXPQ8WQ0128MXQD7TnfHyK4oWoIJQ==}
@@ -5556,6 +5580,20 @@ snapshots:
       keyv: 5.6.0
 
   '@keyv/serialize@1.1.1': {}
+
+  '@lde/host-limiter@0.5.0':
+    dependencies:
+      tslib: 2.9.1
+
+  '@lde/iiif-change-discovery-client@0.0.3':
+    dependencies:
+      '@lde/host-limiter': 0.5.0
+      '@lde/public-fetch': 0.1.0
+      tslib: 2.9.1
+
+  '@lde/public-fetch@0.1.0':
+    dependencies:
+      tslib: 2.9.1
 
   '@napi-rs/wasm-runtime@0.2.12':
     dependencies:
