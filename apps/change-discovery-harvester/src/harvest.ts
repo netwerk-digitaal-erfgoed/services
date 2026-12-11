@@ -8,6 +8,7 @@ import {
 } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHostLimiter, hostKeyOf } from '@lde/host-limiter';
+import { fetchPublic } from '@lde/public-fetch';
 import {
   type Change,
   discoverChanges,
@@ -76,7 +77,7 @@ export async function harvest({
   for await (const batch of changes) {
     await Promise.all(
       batch.map((change) =>
-        limiter.run(hostKeyOf(new URL(change.id)), async (slot) => {
+        limiter.run(hostOf(change.id), async (slot) => {
           if (refused.signal.aborted) {
             slot.ignore();
             return;
@@ -134,7 +135,10 @@ async function apply(
 ): Promise<void> {
   let content = '';
   if (change.kind === 'update') {
-    const response = await fetch(change.id, {
+    // The record’s URI comes from the publisher’s data, so, like the stream’s
+    // pages, it may reach public addresses only, and its size is bounded.
+    const response = await fetchPublic(change.id, {
+      fetch,
       headers: { Accept: N_TRIPLES },
       signal: AbortSignal.any([
         refused,
@@ -144,7 +148,8 @@ async function apply(
     // A record in another format would be stamped as current and never
     // fetched again, and would break the store’s load of the whole directory.
     const type = response.headers.get('Content-Type') ?? '';
-    if (response.ok && type.startsWith(N_TRIPLES)) {
+    const mediaType = type.split(';')[0].trim().toLowerCase();
+    if (response.ok && mediaType === N_TRIPLES) {
       content = rewritten(await response.text(), rewrite);
     } else {
       await response.body?.cancel();
@@ -166,6 +171,14 @@ async function apply(
 }
 
 const N_TRIPLES = 'application/n-triples';
+
+/**
+ * The host a record is fetched from, to limit requests by. An ID that is not
+ * a URL gets a key of its own, and fails when it is fetched.
+ */
+function hostOf(id: string): string {
+  return URL.canParse(id) ? hostKeyOf(new URL(id)) : id;
+}
 
 const USER_AGENT =
   'NDE-ChangeDiscoveryHarvester/1.0 (+https://github.com/netwerk-digitaal-erfgoed/services)';
@@ -195,7 +208,11 @@ async function lastProcessed(
   const entries = await Promise.all(
     ids.map(async (id): Promise<[string, Date][]> => {
       try {
-        return [[id, (await stat(fileOf(directory, id))).mtime]];
+        // A modification time goes through float seconds, which can turn a
+        // change at .123 s into .1229…: round it back, or the change looks
+        // newer than the file and is fetched again on every run.
+        const { mtimeMs } = await stat(fileOf(directory, id));
+        return [[id, new Date(Math.round(mtimeMs))]];
       } catch {
         return [];
       }

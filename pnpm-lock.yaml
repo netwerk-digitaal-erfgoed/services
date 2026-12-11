@@ -110,6 +110,9 @@ importers:
       '@lde/iiif-change-discovery-client':
         specifier: ^0.0.3
         version: 0.0.3
+      '@lde/public-fetch':
+        specifier: ^0.1.0
+        version: 0.1.0
 
   apps/network-of-persons-graphql:
     devDependencies:

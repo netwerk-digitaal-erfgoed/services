@@ -6,7 +6,8 @@
   "license": "EUPL-1.2",
   "dependencies": {
     "@lde/host-limiter": "^0.5.0",
-    "@lde/iiif-change-discovery-client": "^0.0.3"
+    "@lde/iiif-change-discovery-client": "^0.0.3",
+    "@lde/public-fetch": "^0.1.0"
   },
   "nx": {
     "tags": [

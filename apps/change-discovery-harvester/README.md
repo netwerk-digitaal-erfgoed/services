@@ -21,7 +21,7 @@ It runs the [Getty AAT](https://www.getty.edu/research/tools/vocabularies/aat/) 
 
 ## Being polite
 
-The harvester fetches at most two records at a time. Against Getty that came to about five a second, or 330 a minute, under its limit of 600 a minute. Nothing caps the rate itself, so a faster publisher gets more. When the publisher answers 403 or 429, the harvester cancels the requests in flight and stops without moving the checkpoint.
+The harvester fetches at most two records at a time. Against Getty that came to about 330 a minute, under its limit of 600. Nothing caps the rate itself, so a faster publisher gets more. When the publisher answers 403 or 429, the harvester cancels the requests in flight and stops without moving the checkpoint.
 
 A run in which a record failed exits with status 1, so a record that keeps failing, and holds the checkpoint back, shows up as a failed Job.
 

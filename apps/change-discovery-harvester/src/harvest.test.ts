@@ -178,6 +178,36 @@ describe('harvest', () => {
     expect(await readdir(directory)).toEqual([]);
   });
 
+  it('fetches nothing again for a change stamped with milliseconds', async () => {
+    const { fetch, requested } = publisher(
+      [activity('Update', RECORD, '2026-01-02T00:00:00.123Z')],
+      {
+        [RECORD]: new Response('', {
+          headers: { 'Content-Type': 'Application/N-Triples; charset=utf-8' },
+        }),
+      },
+    );
+    await harvest({ stream: STREAM, directory, fetch });
+    requested.length = 0;
+
+    const result = await harvest({ stream: STREAM, directory, fetch });
+
+    expect(result.applied).toBe(0);
+    expect(requested).toEqual([STREAM, PAGE]);
+  });
+
+  it('fetches no record at an address that is not public', async () => {
+    const internal = 'http://10.0.0.5/record';
+    const { fetch, requested } = publisher([
+      activity('Update', internal, '2026-01-02T00:00:00Z'),
+    ]);
+
+    const result = await harvest({ stream: STREAM, directory, fetch });
+
+    expect(result.failed).toHaveLength(1);
+    expect(requested).not.toContain(internal);
+  });
+
   it('reads the whole stream again when the checkpoint is unreadable', async () => {
     await writeFile(join(directory, 'checkpoint'), '');
     const { fetch } = publisher(
