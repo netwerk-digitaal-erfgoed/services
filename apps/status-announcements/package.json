@@ -6,6 +6,7 @@
   "license": "EUPL-1.2",
   "dependencies": {
     "@fastify/cors": "^11.4.3",
+    "entities": "^9.0.0",
     "fastify": "^5.12.8",
     "lru-cache": "^11.5.4"
   },

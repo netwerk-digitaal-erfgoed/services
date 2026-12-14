@@ -119,6 +119,30 @@ describe('StatusPage', () => {
     expect(announcement.content).toBe('First\nsecond\nthird <b>');
   });
 
+  it('decodes HTML entities without turning them into markup', async () => {
+    fetchMock.mockReturnValue(
+      respondWith(
+        uptimeRobotAnnouncement({
+          content: 'Art &amp; Architecture &lt;br&gt; &#8220;AAT&#8221;',
+        }),
+      ),
+    );
+
+    const [announcement] = await statusPage.announcements('TN');
+    expect(announcement.content).toBe('Art & Architecture <br> “AAT”');
+  });
+
+  it('keeps at most one empty line between paragraphs', async () => {
+    fetchMock.mockReturnValue(
+      respondWith(
+        uptimeRobotAnnouncement({ content: 'First\n\n\nsecond\n \n\nthird' }),
+      ),
+    );
+
+    const [announcement] = await statusPage.announcements('TN');
+    expect(announcement.content).toBe('First\n\nsecond\n\nthird');
+  });
+
   it('hides an announcement once it ends, without asking UptimeRobot again', async () => {
     fetchMock.mockReturnValue(
       respondWith(
