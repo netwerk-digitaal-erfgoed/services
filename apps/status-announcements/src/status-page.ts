@@ -9,6 +9,7 @@
 //     announcements (none before the first success).
 //   - The start and end dates are checked on every call, not when fetching, so an
 //     announcement appears and disappears on time regardless of the cache.
+import { decodeHTML } from 'entities';
 import type { FastifyBaseLogger } from 'fastify';
 import { LRUCache } from 'lru-cache';
 
@@ -96,8 +97,7 @@ export class StatusPage {
         {
           id,
           title,
-          // Plain text; a line break typed as HTML still breaks the line.
-          content: (content ?? '').replace(/\s*<br\s*\/?>\s*/gi, '\n'),
+          content: toPlainText(content ?? ''),
           kind: KINDS[type ?? ''] ?? 'info',
           startDate: new Date(startDate),
           endDate: endDate === null ? null : new Date(endDate),
@@ -105,6 +105,18 @@ export class StatusPage {
       ];
     });
   }
+}
+
+/**
+ * UptimeRobot escapes the text (“&amp;”); websites show it as plain text, so
+ * decode it. A line break typed as HTML still breaks the line, and blank lines
+ * from the editor collapse to one, as a paragraph break.
+ */
+function toPlainText(content: string): string {
+  return decodeHTML(content.replace(/\s*<br\s*\/?>\s*/gi, '\n')).replace(
+    /\n\s*\n\s*/g,
+    '\n\n',
+  );
 }
 
 // UptimeRobot’s rate limit is 10 requests per minute on the free plan, shared by
