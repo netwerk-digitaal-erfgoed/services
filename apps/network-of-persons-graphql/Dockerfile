@@ -1,4 +1,4 @@
-FROM ghcr.io/netwerk-digitaal-erfgoed/network-of-terms-graphql:20261223071152-b58a093
+FROM ghcr.io/netwerk-digitaal-erfgoed/network-of-terms-graphql:20261231041555-8243896
 LABEL org.opencontainers.image.source="https://github.com/netwerk-digitaal-erfgoed/services"
 
 # Serve our catalogue instead of the Network of Terms one.
